@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoSheet Intelligence — Multi-Organization Excel Report Generator</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap"
+        rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Top Navigation Header -->
+        <header class="navbar">
+            <div class="nav-brand">
+                <div class="logo-icon">
+                    <i data-lucide="building-2"></i>
+                </div>
+                <div class="brand-text">
+                    <span class="brand-title">AutoSheet <span class="accent-text">Intelligence</span></span>
+                    <span class="brand-subtitle">Multi-Organization Excel Cleaning & Executive Report Engine</span>
+                </div>
+            </div>
+
+            <div class="nav-actions">
+                <button id="btnSchedule" class="btn btn-secondary">
+                    <i data-lucide="clock"></i> Automate & Schedule
+                </button>
+                <button id="btnDownloadReport" class="btn btn-secondary" disabled>
+                    <i data-lucide="printer"></i> Executive PDF Report
+                </button>
+                <button id="btnDownloadExcel" class="btn btn-primary" disabled>
+                    <i data-lucide="download"></i> Download Formatted .XLSX
+                </button>
+            </div>
+        </header>
+
+        <!-- Pipeline Workflow Progress Bar -->
+        <section class="pipeline-bar">
+            <div class="step step-active" id="step1">
+                <div class="step-num">1</div>
+                <div class="step-label">Select Organization & Ingest</div>
+            </div>
+            <div class="step-connector"></div>
+            <div class="step" id="step2">
+                <div class="step-num">2</div>
+                <div class="step-label">Automated Data Cleaning</div>
+            </div>
+            <div class="step-connector"></div>
+            <div class="step" id="step3">
+                <div class="step-num">3</div>
+                <div class="step-label">Domain KPI Calculation</div>
+            </div>
+            <div class="step-connector"></div>
+            <div class="step" id="step4">
+                <div class="step-num">4</div>
+                <div class="step-label">Executive Synthesis</div>
+            </div>
+        </section>
+
+        <!-- Main Dashboard Body -->
+        <main class="dashboard-body">
+            <!-- Data Ingestion & Organization Category Selector -->
+            <section class="card dropzone-section">
+                <div class="section-header">
+                    <h2><i data-lucide="layers"></i> Organization Category & Raw Data Ingestion</h2>
+                    <span class="badge badge-info">Multi-Industry Supported: Sales, HR, Finance, Healthcare, Retail,
+                        SaaS</span>
+                </div>
+
+                <!-- Category Filter Tabs -->
+                <div class="category-tabs" id="categoryTabs">
+                    <button class="cat-tab active" data-cat="ALL">All Categories</button>
+                    <button class="cat-tab" data-cat="Sales & Commercial">Sales & Revenue</button>
+                    <button class="cat-tab" data-cat="HR & Talent">HR & Talent</button>
+                    <button class="cat-tab" data-cat="Finance & Accounting">Finance</button>
+                    <button class="cat-tab" data-cat="Healthcare Admin">Healthcare</button>
+                    <button class="cat-tab" data-cat="Retail & E-Commerce">Retail & E-Com</button>
+                    <button class="cat-tab" data-cat="SaaS & Software">SaaS & Tech</button>
+                </div>
+
+                <div class="ingestion-grid">
+                    <!-- Preset Datasets Panel -->
+                    <div class="preset-panel">
+                        <div class="preset-label">Choose Organization Sample Preset:</div>
+                        <div class="preset-cards-container" id="presetCardsContainer">
+                            <!-- Injected by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Drag & Drop Zone -->
+                    <div class="dropzone" id="dropzone">
+                        <input type="file" id="fileInput" accept=".xlsx, .xls, .csv" hidden>
+                        <div class="dropzone-icon">
+                            <i data-lucide="file-up"></i>
+                        </div>
+                        <div class="dropzone-text">
+                            <strong>Upload Any Organization Raw Excel / CSV Data</strong>
+                            <span>or <button type="button" class="btn-link"
+                                    onclick="document.getElementById('fileInput').click()">browse files from your
+                                    computer</button></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Processing Loader Spinner -->
+                <div id="processingLoader" class="loader-overlay hidden">
+                    <div class="spinner"></div>
+                    <div class="loader-text" id="loaderText">Running Automated Pipeline: Standardizing dates, parsing
+                        currency values, imputing missing data, calculating domain KPIs...</div>
+                </div>
+            </section>
+
+            <!-- Results Overview Grid -->
+            <div id="resultsContainer" class="results-container hidden">
+                <!-- Status Banner & Active File Info -->
+                <div class="file-summary-banner">
+                    <div class="file-info">
+                        <i data-lucide="check-circle-2" class="icon-success"></i>
+                        <div>
+                            <strong id="activeFileName">sales_revenue_messy.xlsx</strong>
+                            <span id="activeFileMeta">Domain: Sales & Revenue | 150 Rows Processed | Generated at 12:00
+                                PM</span>
+                        </div>
+                    </div>
+                    <button class="btn btn-sm btn-ghost" id="btnToggleAuditDrawer">
+                        <i data-lucide="shield-check"></i> View Data Cleaning Audit Log (<span
+                            id="auditCountBadge">0</span> fixes)
+                    </button>
+                </div>
+
+                <!-- Executive Summary Narrative & AI Insights -->
+                <section class="card ai-insights-card">
+                    <div class="card-header">
+                        <h3><i data-lucide="sparkles" class="accent-text"></i> Organization Executive Synthesis &
+                            Insights</h3>
+                        <span class="badge badge-emerald" id="orgCategoryBadge"><i data-lucide="building"></i> Sales
+                            Operations Org</span>
+                    </div>
+
+                    <div class="insights-content">
+                        <p class="exec-summary-paragraph" id="execSummaryParagraph">
+                            Loading executive summary...
+                        </p>
+
+                        <div class="insights-grid">
+                            <!-- Key Highlights -->
+                            <div class="insight-box highlight-box">
+                                <h4><i data-lucide="trending-up"></i> Key Operational Highlights</h4>
+                                <ul id="highlightsList"></ul>
+                            </div>
+
+                            <!-- Risk Alerts -->
+                            <div class="insight-box risk-box">
+                                <h4><i data-lucide="alert-triangle"></i> Risk Flags & Anomalies</h4>
+                                <ul id="riskAlertsList"></ul>
+                            </div>
+
+                            <!-- Strategic Recommendations -->
+                            <div class="insight-box recommendation-box">
+                                <h4><i data-lucide="lightbulb"></i> Strategic Action Points</h4>
+                                <ul id="recommendationsList"></ul>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- KPI Cards Metric Grid -->
+                <section class="kpi-grid" id="kpiGrid">
+                    <!-- Dynamic Cards Injected by JS -->
+                </section>
+
+                <!-- Analytics Visualizations Grid -->
+                <div class="charts-grid">
+                    <!-- Chart 1: Time Series Trend -->
+                    <div class="card chart-card">
+                        <div class="card-header">
+                            <h3><i data-lucide="line-chart"></i> Monthly Organization Performance Trend</h3>
+                            <span class="badge badge-neutral" id="timeSeriesMeta">Value Over Time</span>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="timeSeriesChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Chart 2: Dimensional Breakdown -->
+                    <div class="card chart-card">
+                        <div class="card-header">
+                            <h3><i data-lucide="bar-chart-3"></i> Department / Category Distribution</h3>
+                            <span class="badge badge-neutral" id="breakdownMeta">Segment Breakdown</span>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="breakdownChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cleaned Data Table Section -->
+                <section class="card table-card">
+                    <div class="card-header">
+                        <div class="table-title-group">
+                            <h3><i data-lucide="table"></i> Cleaned Organization Data Explorer</h3>
+                            <span class="badge badge-success">Standardized & Sanitized</span>
+                        </div>
+
+                        <div class="table-actions">
+                            <div class="search-box">
+                                <i data-lucide="search"></i>
+                                <input type="text" id="tableSearchInput"
+                                    placeholder="Filter rows across all columns...">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="data-table" id="dataTable">
+                            <thead id="tableHead"></thead>
+                            <tbody id="tableBody"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="table-pagination">
+                        <span id="paginationInfo">Showing 1-15 of 100 rows</span>
+                        <div class="pagination-buttons">
+                            <button id="btnPrevPage" class="btn btn-sm btn-ghost" disabled><i
+                                    data-lucide="chevron-left"></i> Previous</button>
+                            <button id="btnNextPage" class="btn btn-sm btn-ghost">Next <i
+                                    data-lucide="chevron-right"></i></button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- Data Cleaning Audit Drawer -->
+        <div id="auditDrawer" class="drawer-overlay hidden">
+            <div class="drawer-content">
+                <div class="drawer-header">
+                    <h3><i data-lucide="shield-check"></i> Automated Data Cleaning Audit Trail</h3>
+                    <button class="btn-close" id="btnCloseAuditDrawer"><i data-lucide="x"></i></button>
+                </div>
+                <div class="drawer-body">
+                    <p class="drawer-desc">Complete timestamped trace of automated transformations, missing value
+                        imputations, currency string cleanings, and outlier detections.</p>
+                    <div class="timeline" id="auditTimeline"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Schedule Pipeline Modal -->
+        <div id="scheduleModal" class="modal-overlay hidden">
+            <div class="modal-card">
+                <div class="modal-header">
+                    <h3><i data-lucide="clock"></i> Automate & Schedule Excel Pipeline</h3>
+                    <button class="btn-close" id="btnCloseScheduleModal"><i data-lucide="x"></i></button>
+                </div>
+                <div class="modal-body">
+                    <p>Configure automated scheduled execution for incoming organization spreadsheets via email
+                        attachments or shared folder triggers.</p>
+
+                    <div class="form-group">
+                        <label>Execution Frequency</label>
+                        <select id="scheduleFreq" class="form-control">
+                            <option value="Daily at 08:00 AM">Daily at 08:00 AM</option>
+                            <option value="Weekly (Every Monday)">Weekly (Every Monday)</option>
+                            <option value="Real-time (File Watcher)">Real-time (Folder File Watcher)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Webhook / Email Notification Endpoint</label>
+                        <input type="text" id="scheduleWebhook" class="form-control"
+                            value="https://api.company.com/webhooks/excel-reports" placeholder="https://...">
+                    </div>
+
+                    <div id="scheduleAlert" class="alert alert-success hidden"></div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" id="btnCancelSchedule">Cancel</button>
+                    <button class="btn btn-primary" id="btnSaveSchedule"><i data-lucide="check"></i> Activate
+                        Automation</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Main JavaScript App Controller -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+
+</html>
